@@ -1,0 +1,49 @@
+ip -br a
+sudo nano /etc/bind/named.conf.options
+sudo nano /etc/bind/named.conf.local
+
+zone "sudo123.test" {
+        type master;
+        file "/etc/bind/db.sudo123.test.local";
+};
+
+cd /etc/bind
+sudo cp db.local db.sudo123.test.local
+sudo nano /etc/bind/db.sudo123.test.local
+
+$TTL    604800
+@       IN      SOA     sudo123.test. root.sudo123.test. (
+                              2         ; Serial
+                         604800         ; Refresh
+                          86400         ; Retry
+                        2419200         ; Expire
+                         604800 )       ; Negative Cache TTL
+;
+@       IN      NS      ns.sudo123.test.
+@       IN      A       192.168.1.10
+ns      IN      A       192.168.1.10
+
+
+
+sudo named-checkconf
+sudo systemctl restart bind9
+mkdir -p /home/pki/xcasecure
+chmod 777 /home/pki /home/pki/xcasecure
+cd /etc/apache2/sites-available
+sudo nano /etc/apache2/sites-available/sudo123.test-ssl.conf
+
+
+<VirtualHost *:443>
+        ServerName      sudo123.test
+        DocumentRoot    /var/www/html/
+        SSLEngine       on
+        SSLCertificateFile      /home/pki/xcasecure/sudo123.test.pem
+        SSLCertificateKeyFile   /home/pki/xcasecure/Prkey.pem
+        SSLCACertificateFile    /home/pki/xcasecure/Rcert.crt
+</VirtualHost>
+
+
+sudo a2enmod ssl
+sudo a2ensite sudo123.test-ssl.conf
+sudo apache2ctl configtest
+sudo systemctl restart apache2
