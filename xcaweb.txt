@@ -1,3 +1,5 @@
+sudo apt-get update && sudo apt-get install -y bind9 bindutils openssh-server openssh-client apache2
+
 ip -br a
 sudo nano /etc/bind/named.conf.options
 sudo nano /etc/bind/named.conf.local
@@ -29,6 +31,8 @@ sudo named-checkconf
 sudo systemctl restart bind9
 mkdir -p /home/pki/xcasecure
 chmod 777 /home/pki /home/pki/xcasecure
+WinSCP here
+
 cd /etc/apache2/sites-available
 sudo nano /etc/apache2/sites-available/sudo123.test-ssl.conf
 
